@@ -63,9 +63,8 @@ public class Function {
 
 		if (triggerSource == "PostConfirmation_ConfirmSignUp") {
 			CognitoPostConfirmationEvent cognitoEvento = JsonSerializer.Deserialize<CognitoPostConfirmationEvent>(jsonCognitoEvento.GetRawText()) ?? throw new InvalidOperationException("CognitoPostConfirmationEvent no definido");
-
 			SuscripcionDao suscripcionDao = serviceProvider.GetRequiredService<SuscripcionDao>();
-			await suscripcionDao.ActivarSuscripcionGratuita(cognitoEvento.UserName);
+			await suscripcionDao.ActivarSuscripcionGratuita(cognitoEvento.Request.UserAttributes["sub"]);
 		} else if (triggerSource == "PostConfirmation_ConfirmForgotPassword") {
 			// Nada que hacer...		
 		} else if (CUSTOM_EMAIL_EVENTS.Contains(triggerSource)) {
