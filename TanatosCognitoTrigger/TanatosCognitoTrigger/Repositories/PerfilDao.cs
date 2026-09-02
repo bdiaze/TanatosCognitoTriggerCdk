@@ -10,7 +10,10 @@ namespace TanatosCognitoTrigger.Repositories {
 	internal class PerfilDao(VariableEntornoHelper variableEntorno, ParameterStoreHelper parameterStore, SecretManagerHelper secretManagerHelper, ClientCredentialsHelper clientCredentialsHelper) {
 		private readonly string[] _cognitoTriggerScopes = [
 			"api/perfil.read.all",
-			"api/perfil.write.all"
+			"api/perfil.write.all",
+			"api/suscripciones.read.all",
+			"api/suscripciones.write.all",
+			"api/sistema.read.public",
 		];
 
 		private readonly Lazy<Task<ApiConfig>> _config = new(() => InicializarApiConfig(variableEntorno, parameterStore, secretManagerHelper));
@@ -31,6 +34,25 @@ namespace TanatosCognitoTrigger.Repositories {
 			};
 		}
 
+		public async Task ConfiguracionInicial(string userName) {
+			ApiConfig config = await _config.Value;
+
+			using HttpClient client = new(new RetryHandler(new HttpClientHandler()));
+			client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await clientCredentialsHelper.ObtenerAccessToken(
+				config.CognitoBaseUrl,
+				config.CognitoTriggerClientId,
+				config.CognitoTriggerClientSecret,
+				_cognitoTriggerScopes
+			));
+
+			EntPerfilConfiguracionInicial entrada = new() {
+				UserName = userName
+			};
+
+			HttpResponseMessage response = await client.PostAsync(config.BaseUrl + "/Perfil/ConfiguracionInicial", new StringContent(JsonSerializer.Serialize(entrada), Encoding.UTF8, "application/json"));
+			response.EnsureSuccessStatusCode();
+		}
+
 		public async Task EnviarCodigoVerificacion(string? nombre, string correoElectronico, string codigoEncriptado, TipoCodigoVerificacion tipoCodigoVerificacion) {
 			ApiConfig config = await _config.Value;
 
@@ -42,7 +64,7 @@ namespace TanatosCognitoTrigger.Repositories {
 				_cognitoTriggerScopes
 			));
 
-			EntProfileEnviarCodigoVerificacion entrada = new() {
+			EntPerfilEnviarCodigoVerificacion entrada = new() {
 				Nombre = nombre,
 				CorreoElectronico = correoElectronico,
 				CodigoEncriptado = codigoEncriptado,
@@ -50,13 +72,7 @@ namespace TanatosCognitoTrigger.Repositories {
 			};
 
 			HttpResponseMessage response = await client.PostAsync(config.BaseUrl + "/Perfil/EnviarCodigoVerificacion", new StringContent(JsonSerializer.Serialize(entrada), Encoding.UTF8, "application/json"));
-			if (!response.IsSuccessStatusCode) {
-				throw new HttpRequestException(
-					$"Ocurrió un error al enviar código de verificación. StatusCode: {response.StatusCode} - Content: {await response.Content.ReadAsStringAsync()}",
-					inner: null,
-					statusCode: response.StatusCode
-				);
-			}
+			response.EnsureSuccessStatusCode();
 		}
 	}
 }
