@@ -42,7 +42,7 @@ jobs:
                   node-version: ${{ vars.VERSION_NODEJS }}
                                                       
             - name: Instalar AWS CDK
-              run: npm install --ignore-scripts -g aws-cdk@2.1125.0
+              run: npm install --ignore-scripts -g aws-cdk@${{ vars.VERSION_AWS_CDK }}
               
             - name: Publish .NET Lambda
               working-directory: ${{ vars.COGNITO_TRIGGER_LAMBDA_DIRECTORY }}
