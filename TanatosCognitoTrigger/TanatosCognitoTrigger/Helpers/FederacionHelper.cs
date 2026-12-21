@@ -10,7 +10,6 @@ namespace TanatosCognitoTrigger.Helpers {
 			JsonObject evento = JsonNode.Parse(root.GetRawText())!.AsObject();
 
 			JsonObject request = evento["request"]!.AsObject();
-			JsonObject response = evento["response"]!.AsObject();
 
 			JsonObject attributes = request["attributes"]!.AsObject();
 
@@ -32,7 +31,9 @@ namespace TanatosCognitoTrigger.Helpers {
 			foreach (KeyValuePair<string, JsonNode?> attribute in atributosProveedor) {
 				atributosMapeados[attribute.Key] = attribute.Value?.DeepClone();
 			}
-			response["userAttributesToMap"] = atributosMapeados;
+
+			evento["response"] ??= new JsonObject();
+			evento["response"]!["userAttributesToMap"] = atributosMapeados;
 
 			// Devolver el evento completo.
 			using JsonDocument? document = JsonDocument.Parse(evento.ToJsonString());
