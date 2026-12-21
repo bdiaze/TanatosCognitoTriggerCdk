@@ -66,7 +66,9 @@ public class Function {
 			PerfilDao profileDao = serviceProvider.GetRequiredService<PerfilDao>();
 			await profileDao.ConfiguracionInicial(cognitoEvento.UserName);
 		} else if (triggerSource == "PostConfirmation_ConfirmForgotPassword") {
-			// Nada que hacer...		
+			// Nada que hacer...	
+		} else if (triggerSource == "InboundFederation_ExternalProvider") {
+			jsonCognitoEvento = FederacionHelper.ProcesarFederacion(jsonCognitoEvento);
 		} else if (CUSTOM_EMAIL_EVENTS.Contains(triggerSource)) {
 			CognitoCustomEmailSenderEvent cognitoEvento = JsonSerializer.Deserialize<CognitoCustomEmailSenderEvent>(jsonCognitoEvento.GetRawText()) ?? throw new InvalidOperationException("CognitoCustomEmailSenderEvent no definido");
 
